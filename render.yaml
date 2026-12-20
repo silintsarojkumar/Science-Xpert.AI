@@ -1,0 +1,53 @@
+# Render Blueprint for Science Xpert.AI (FastAPI Backend + PostgreSQL)
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: science-xpert-backend
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: science-xpert-db
+          property: connectionString
+      - key: FRONTEND_URL
+        value: https://your-app.vercel.app
+      - key: CORS_ORIGINS
+        value: https://your-app.vercel.app,http://localhost:3000
+      - key: INITIAL_ADMIN_NAME
+        value: System Administrator
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
+      - key: UPLOAD_DIR
+        value: ./uploads
+      - key: MAX_UPLOAD_MB
+        value: "25"
+      - key: KROKI_BASE_URL
+        value: https://kroki.io
+
+    # Optional Persistent Disk (available on paid Render Starter+ plan)
+    # Uncomment to persist uploaded PDFs, QR codes, and developer portraits across redeploys:
+    # disk:
+    #   name: science-xpert-uploads
+    #   mountPath: /var/data/uploads
+    #   sizeGB: 1
+
+databases:
+  - name: science-xpert-db
+    plan: free
+    databaseName: science_xpert_ai
+    user: science_xpert_user
